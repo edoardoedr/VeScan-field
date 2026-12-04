@@ -62,7 +62,7 @@ With `pipeline.debug_files`, also in `supporting_files/debug/`:
 | `trace.radius_interval_logits` | 2.0 | RadiusLow / RadiusHigh surfaces |
 | `vmtk.resampling_step_mm` | 0.3 | step of the source-to-tip paths given to the branch extractor |
 | `vmtk.vmtk_compatible` | false | true: vmtk's numbers, its defects included |
-| `vmtk.min_branch_length` | 1.0 | shorter groups are dropped |
+| `vmtk.min_branch_length` | 1.0 | shorter terminal groups are dropped (a short group inside the tree is kept: it joins its children to the tree) |
 | `vmtk.orphan_root_repair_tolerance` | 0.5 | orphan groups re-attached by end-point distance |
 | `point.step_mm` | 0.5 | resampling step |
 | `point.bifurcation_halfwidth_mm` | null (= `step_mm`) | half-width of the bifurcation group |
