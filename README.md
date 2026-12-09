@@ -55,7 +55,7 @@ VeScan-field also runs inside 3D Slicer, through the extension [SlicerVeScan](ht
 
 ## Installation
 
-Python ≥ 3.12 (3D Slicer 5.12's versions or newer: numpy 2.4, scipy 1.17, VTK 9.6, SimpleITK 2.5). The dependencies come with the package: `numpy`, `scipy`, `vtk`, `SimpleITK`, `zarr`, `pyfqmr`, [rankfield](https://github.com/mhalle/rankfield), which reads the ranked store, and [thalweg](https://github.com/edoardoedr/thalweg) for VeScan-thalweg, which brings `pydantic`, `click` and `scikit-image`. rankfield and thalweg are installed from git. No VMTK and no GPU are needed.
+Python ≥ 3.12 (3D Slicer 5.12's versions or newer: numpy 2.4, scipy 1.17, VTK 9.6, SimpleITK 2.5). The dependencies come with the package: `numpy`, `scipy`, `vtk`, `SimpleITK`, `zarr`, `pyfqmr`, [rankfield](https://github.com/mhalle/rankfield), which reads the ranked store, and [thalweg](https://github.com/mhalle/thalweg) for VeScan-thalweg, which brings `pydantic`, `click` and `scikit-image`. rankfield and thalweg are installed from GitHub (rankfield with `git`, which must be on the PATH). No VMTK and no GPU are needed.
 
 ```bash
 pip install "vescan-field @ git+https://github.com/edoardoedr/VeScan-field"
@@ -69,7 +69,7 @@ python -m pytest tests/field tests/thalweg
 
 - **zarr version**: rankfield needs zarr ≥ 3.3; inside 3D Slicer 5.12 (zarr 3.1.6) pip upgrades it.
 - **VTK version**: the package requires VTK 9.6 (`vtk>=9.6,<9.7`, 3D Slicer 5.12's): on VTK 9.7 the surfaces stage fails ("expected a triangle-only surface") and the anatomy stage gives different results.
-- **thalweg** comes from the fork [edoardoedr/thalweg](https://github.com/edoardoedr/thalweg), pinned to one commit in `pyproject.toml`.
+- **thalweg** comes from Mike Halle's [thalweg](https://github.com/mhalle/thalweg), pinned to one commit in `pyproject.toml`. rankfield is asked with thalweg's own git URL, so `pip install` needs git (the 3D Slicer extension does not).
 - **Segmentation**: the masks and the store come from the haversack fork. Its own environment (PyTorch, a GPU) is needed only to segment the CTs, not to run VeScan; see its `README_batch_segment.md`.
 
 ## Quick start

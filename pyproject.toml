@@ -3,8 +3,10 @@
 # centerlines of Mike Halle's thalweg):
 #   pip install -e ".[test]"                                 (development, from the repo root)
 #   pip install "vescan-field @ git+https://github.com/edoardoedr/VeScan-field@<tag>"
-# thalweg comes from the fork edoardoedr/thalweg (for development, a clone of it installed
-# with pip install -e <clone>); it brings pydantic, click and scikit-image.
+# thalweg comes from Mike Halle's repo, pinned to one commit (for development, the submodule thalweg/
+# installed with pip install -e ./thalweg); it brings pydantic, click and scikit-image. rankfield is
+# asked with thalweg's own URL (git+): pip refuses two different URLs for one package, so a plain
+# pip install needs git. The 3D Slicer extension installs GitHub archives with --no-deps instead.
 # Lower bounds only, at 3D Slicer 5.12's versions (Python 3.12.10, numpy 2.4.6, scipy 1.17.1, VTK 9.6.2,
 # SimpleITK 2.5.5, zarr 3.1.6): inside Slicer these are Slicer's own and must not be replaced, so there
 # install with numpy pinned to Slicer's version: pip install -e . "numpy==2.4.6".
@@ -15,7 +17,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vescan-field"
-version = "1.1.3"
+version = "1.1.4"
 description = "VeScan field and VeScan thalweg: VMTK-free centerline trees of the pulmonary arteries, veins and airways from the haversack ranked store"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -26,9 +28,9 @@ dependencies = [
     "vtk>=9.6,<9.7",   # 3D Slicer 5.12's VTK; 9.7 fails in the surfaces stage ("expected a triangle-only surface")
     "SimpleITK>=2.5",
     "zarr>=3.3",       # rankfield[store] needs it (Slicer 5.12 ships 3.1.6: pip upgrades it there)
-    "rankfield[store] @ https://github.com/mhalle/rankfield/archive/refs/tags/v0.3.10.zip",   # reads the ranked store
+    "rankfield[store] @ git+https://github.com/mhalle/rankfield.git@v0.3.10",   # reads the ranked store; thalweg's URL
     "pyfqmr",
-    "thalweg @ https://github.com/edoardoedr/thalweg/archive/e99659ee2cdb7d2f5603a78faa4f181d7f6df886.zip",   # vescan_thalweg's centerlines
+    "thalweg @ https://github.com/mhalle/thalweg/archive/40d3fab659fe9bf0db4a47006b12c67451e74a23.zip",   # vescan_thalweg's centerlines
 ]
 
 [project.optional-dependencies]

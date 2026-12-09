@@ -2,7 +2,7 @@
 
 [← README](../README.md#vescan-thalweg) · [surfaces](surfaces.md) · [centerlines](centerlines_thalweg.md) · [anatomy](anatomy.md) · [surface_labels](surface_labels.md) · [clip](clip.md)
 
-The centerline tree from [thalweg](https://github.com/mhalle/thalweg) by Mike Halle, used through the fork [edoardoedr/thalweg](https://github.com/edoardoedr/thalweg). Module [`vescan_thalweg/stages/centerlines/`](../vescan_thalweg/stages/centerlines/). This stage only calls thalweg and turns its tree into VeScan's groups. Everything before and after it is the same as in VeScan-field.
+The centerline tree from [thalweg](https://github.com/mhalle/thalweg) by Mike Halle, used unmodified (one pinned commit). Module [`vescan_thalweg/stages/centerlines/`](../vescan_thalweg/stages/centerlines/). This stage only calls thalweg and turns its tree into VeScan's groups. Everything before and after it is the same as in VeScan-field.
 
 | Input | Output |
 |---|---|
