@@ -68,7 +68,7 @@ python -m pytest tests/field tests/thalweg
 ```
 
 - **zarr version**: rankfield needs zarr ≥ 3.3; inside 3D Slicer 5.12 (zarr 3.1.6) pip upgrades it.
-- **VTK version**: keep VTK 9.6 (3D Slicer 5.12's): the anatomy stage gives different results on VTK 9.7.
+- **VTK version**: the package requires VTK 9.6 (`vtk>=9.6,<9.7`, 3D Slicer 5.12's): on VTK 9.7 the surfaces stage fails ("expected a triangle-only surface") and the anatomy stage gives different results.
 - **thalweg** comes from the fork [edoardoedr/thalweg](https://github.com/edoardoedr/thalweg), pinned to one commit in `pyproject.toml`.
 - **Segmentation**: the masks and the store come from the haversack fork. Its own environment (PyTorch, a GPU) is needed only to segment the CTs, not to run VeScan; see its `README_batch_segment.md`.
 
