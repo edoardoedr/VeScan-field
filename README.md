@@ -197,7 +197,7 @@ VeScan-field/
 ├── tests/field/  tests/thalweg/   # pytest suites (synthetic phantoms)
 ├── docs/                        # one page per stage (surfaces, centerlines, centerlines_thalweg, anatomy, surface_labels, clip)
 ├── docs/images/                  # logo, 3D Slicer screenshots
-├── statistics_scripts/aggregate_statistics.py  # statistics.json of many patients -> .xlsx
+├── statistics_scripts/                         # crossing statistics, centerline comparison and plots (see its README)
 ├── ColorTable*_EN.csv             # Slicer colour tables
 └── pyproject.toml
 ```
