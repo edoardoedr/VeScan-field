@@ -15,7 +15,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vescan-field"
-version = "1.1.1"
+version = "1.1.2"
 description = "VeScan field and VeScan thalweg: VMTK-free centerline trees of the pulmonary arteries, veins and airways from the haversack ranked store"
 readme = "README.md"
 requires-python = ">=3.12"
