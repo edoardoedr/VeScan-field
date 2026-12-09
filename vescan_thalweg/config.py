@@ -106,7 +106,7 @@ class VmtkBifurcationsConfig:
     """centerlines.vmtk: bifurcations = vmtk's blanked groups (thalweg.branching.vmtk_branching)."""
     resampling_step_mm: float = 0.3              # source-to-tip paths resampled to this step (to_vmtk)
     vmtk_compatible: bool = False                # true: vmtk's numbers, defects included
-    min_branch_length: float = 1.0               # mm; shorter groups are dropped (as vescan_vmtk)
+    min_branch_length: float = 1.0               # mm; shorter terminal groups are dropped
     orphan_root_repair_tolerance: float = 0.5    # mm; orphan groups re-attached by end-point distance
 
 

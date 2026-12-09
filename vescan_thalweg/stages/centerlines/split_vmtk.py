@@ -5,8 +5,9 @@ thalweg.branching.vmtk_branching runs vmtk's chain on the traced graph (source-t
 attributes, vmtkbranchextractor): its `split` holds GroupIds / CenterlineIds / TractIds / Blanking
 per cell, as vtkvmtkCenterlineBranchExtractor's output in vescan_vmtk. From there the code is
 vescan_vmtk/stages/centerlines/tree.py: groups (the longest unique cell of each group, shorter than
-min_branch_length dropped), adjacency, orphan-root repair, generations, the topology JSON and
-05_branch_tree.vtk. Only SplitCenterline changes: vtkvmtkCenterlineUtilities -> thalweg.vmtk.utilities.
+min_branch_length dropped when terminal), adjacency, orphan-root repair, generations, the topology
+JSON and 05_branch_tree.vtk. Changes: SplitCenterline (vtkvmtkCenterlineUtilities ->
+thalweg.vmtk.utilities), and short groups inside the tree are kept (see build_groups).
 """
 from __future__ import annotations
 
@@ -125,8 +126,12 @@ def _length(positions):
 
 
 # ---------------------------------------------------------------------- from vescan_vmtk tree.py
-def build_groups(split, min_length):
-    """build_graph's groups: the longest candidate cell of each group, if >= min_length."""
+def build_groups(split, min_length, adjacency):
+    """build_graph's groups: the longest candidate cell of each group, if >= min_length or if a kept
+    group lies downstream of it. A short group inside the tree is the only geometry joining its
+    children to the rest: dropping it (vescan_vmtk's rule) left them as pieces detached by up to
+    min_length in 05_branch_tree.vtk, while their generations, computed over the adjacency, kept them
+    in the tree."""
     groups = {}
     for gid in split.group_ids:
         cells = split.cells_of(gid)
@@ -136,12 +141,20 @@ def build_groups(split, min_length):
         best = cells[sizes.index(max(sizes))]
         positions, radii = split.geometry(best)
         length = _length(positions)
-        if length < min_length:
-            continue
         groups[gid] = {"group_id": gid, "cell_id": best, "n_candidate_cells": len(cells),
                        "blanked": split.blanked(gid), "positions": positions, "radii": radii,
                        "length": length, "avg_radius": (sum(radii) / len(radii)) if radii else None,
                        "generation": -1}
+    # short groups are dropped only as terminal spurs; repeated, since a dropped spur can leave its
+    # short parent one
+    short = {gid for gid, g in groups.items() if g["length"] < min_length}
+    while True:
+        spurs = {gid for gid in short if not any(c in groups for c in adjacency[gid]["downstream"])}
+        if not spurs:
+            break
+        for gid in spurs:
+            del groups[gid]
+        short -= spurs
     return groups
 
 
@@ -178,8 +191,9 @@ def repair_orphan_roots(groups, adjacency, roots, tolerance):
     return [main] + still
 
 
-def instances(split, groups, min_length):
-    """What is exported: every candidate cell of every kept group (min_length applied per cell)."""
+def instances(split, groups):
+    """What is exported: every candidate cell of every kept group, as 05_branch_tree.vtk (a length
+    test per cell would cut the short cells that join the tree, see build_groups)."""
     out = []
     for gid in split.group_ids:
         if gid not in groups:
@@ -187,7 +201,7 @@ def instances(split, groups, min_length):
         cells = split.cells_of(gid)
         for i, cell in enumerate(cells):
             positions, radii = split.geometry(cell)
-            if len(positions) < 2 or _length(positions) < min_length:
+            if len(positions) < 2:
                 continue
             out.append({"group_id": gid, "instance_index": i, "n_instances": len(cells),
                         "blanked": groups[gid]["blanked"], "generation": groups[gid]["generation"],
@@ -240,8 +254,8 @@ def write_tree_files(paths, split, vcfg, add_virtual_root, virtual_root_min_leng
     """The 05_ files from the split (models and markups with paths.debug); returns a summary dict.
     As vescan_vmtk tree.run, with the split in memory instead of read back from 05_branch_tree.vtk."""
     paths.make_dirs()
-    groups = build_groups(split, vcfg.min_branch_length)
     adjacency = split.adjacency()
+    groups = build_groups(split, vcfg.min_branch_length, adjacency)
     roots = [g for g, links in adjacency.items() if not links["upstream"]]
     if not roots:
         raise ValueError("no group without upstream: the tree root cannot be found")
@@ -260,7 +274,7 @@ def write_tree_files(paths, split, vcfg, add_virtual_root, virtual_root_min_leng
 
     models = []
     if paths.debug:
-        models = instances(split, groups, vcfg.min_branch_length)
+        models = instances(split, groups)
         save_models(models, paths.branch_models_dir)
         curves = [m for m in models if not m["blanked"]]
         with open(paths.branch_tree_curves, "w", encoding="utf-8") as f:
