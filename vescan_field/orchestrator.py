@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from vescan_field import io
+from vescan_field import io, provenance
 from vescan_field import paths as pathsmod
 from vescan_field.config import RootConfig
 from vescan_field.field import Geometry, load_reference, margin_from_store
@@ -87,6 +87,7 @@ def run_patient(cfg: RootConfig, patient: str, patient_dir: Path, surfaces_dir: 
             if hasattr(stage, "run_patient"):
                 logger.info(f"[{patient}] {name}")
                 summary[name] = stage.run_patient(pctx, scfg)
+        summary["software"] = provenance.software()
         summary["timings_s"] = pctx.timings
         io.write_json(pathsmod.patient_summary(results_dir), summary)
 
@@ -112,6 +113,7 @@ def run_structure(cfg: RootConfig, patient: str, patient_dir: Path, surfaces: Su
             summary[name] = stage.run(ctx, scfg)
 
     ctx.timings["total"] = time.time() - t_all
+    summary["software"] = provenance.software()
     summary["timings_s"] = ctx.timings
     io.write_json(ctx.paths.summary, summary)
     logger.info(f"{ctx.timings['total']:.1f} s -> {ctx.paths.output_dir}/")
